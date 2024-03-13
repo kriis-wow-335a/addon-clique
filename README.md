@@ -1,5 +1,5 @@
 # Clique (3.3.5a - Private Server)
-**`Clique is a simple addon that enables powerful click-casting and hover-casting on your unit frames and in the 3D game world.`**
+**`WotLK Classic raid frames, backported for WotLK 3.3.5a private servers.`**
 
 ---
 
@@ -7,20 +7,16 @@
 ### 📥 [Installation](#-installation-1)
 ### 📋 [Report Issue](https://gitlab.com/Tsoukie/clique-3.3.5/-/issues)
 ### 💬 [FAQ](#-faq-1)
-### ❤️ [Credits](#%EF%B8%8F-credits-1)
+### ❤️ [Support & Credit](#%EF%B8%8F-support-credit-1)
 
 ---
 ### Features:
-- **CompactRaidFrame** • _Full support for [CompactRaidFrame](https://gitlab.com/Tsoukie/compactraidframe-3.3.5)_
-
-### Commands:
-- **`/clique`** - _Display options_
+- **CompactRaidFrame:** _Full support for [CompactRaidFrame](https://gitlab.com/Tsoukie/compactraidframe-3.3.5)_
 
 <!-- blank line -->
 <br>
 <!-- blank line -->
 
----
 # 📥 Installation
 
 1. Download Latest Release `[.zip, .gz, ...]`:
@@ -34,16 +30,24 @@
 <br>
 <!-- blank line -->
 
----
+
 # 💬 FAQ
 
-- **I found a bug!** Please 📋 [report the issue](https://gitlab.com/Tsoukie/clique-3.3.5/-/issues) with as much detail as possible.
+> I found a bug!
+
+Please 📋 [report the issue](https://gitlab.com/Tsoukie/clique-3.3.5/-/issues) with as much detail as possible.
 
 <!-- blank line -->
 <br>
 <!-- blank line -->
 
----
-# ❤️ Credits
 
+# ❤️ Support & Credit
+ 
+If you wish to show some support you can do so [here](https://streamlabs.com/tsoukielol/tip). Tips are completely voluntary and aren't required to download my projects, however, they are _very_ much appreciated. They allow me to devote more time to creating things I truly enjoy. 💜
+
+<!-- blank line -->
+<br>
+<!-- blank line -->
+  
 _This_ version is modified and maintained by [Tsoukie](https://gitlab.com/Tsoukie/) and is **not** related or affiliated with any other version.
