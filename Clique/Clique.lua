@@ -14,34 +14,34 @@ local function CompactRaidFrames(groups, raid, init)
 	local count = 1
 
 	for g=1, (((groups and raid) or init) and 8 or 1) do
-    	for i=1,5 do
-    		if ( init ) then
-	    		local frame = getglobal(string.format("CompactRaidFrame%d", count))
+		for i=1,5 do
+			if ( init ) then
+				local frame = getglobal(string.format("CompactRaidFrame%d", count))
 
-	    		if ( frame ) then
-	    			ClickCastFrames[frame] = true
-	    		end
-	    	end
+				if ( frame ) then
+					ClickCastFrames[frame] = true
+				end
+			end
 
-    		if ( groups ) then
-    			if ( raid ) then
-	    			local frameRaidGroup = getglobal(string.format("CompactRaidGroup%dMember%d", g, i))
+			if ( groups ) then
+				if ( raid ) then
+					local frameRaidGroup = getglobal(string.format("CompactRaidGroup%dMember%d", g, i))
 
-	    			if ( frameRaidGroup ) then
-		    			ClickCastFrames[frameRaidGroup] = true
-		    		end
-		    	elseif ( count < 6 ) then
-	    			local frameParty = getglobal(string.format("CompactPartyFrameMember%d", i))
+					if ( frameRaidGroup ) then
+						ClickCastFrames[frameRaidGroup] = true
+					end
+				elseif ( count < 6 ) then
+					local frameParty = getglobal(string.format("CompactPartyFrameMember%d", i))
 
-	    			if ( frameParty ) then
-	    				ClickCastFrames[frameParty] = true
-	    			end
-	    		end
-	    	end
+					if ( frameParty ) then
+						ClickCastFrames[frameParty] = true
+					end
+				end
+			end
 
-    		count = count + 1
-    	end
-    end
+			count = count + 1
+		end
+	end
 end
 
 function Clique:Enable()
@@ -61,22 +61,22 @@ function Clique:Enable()
 			},
 			tooltips = false,
 		},
-        char = {
-            switchSpec = false,
-            downClick = false,
-        },
+		char = {
+			switchSpec = false,
+			downClick = false,
+		},
 	}
 	
 	self.db = self:InitializeDB("CliqueDB", self.defaults)
 	self.profile = self.db.profile
 	self.clicksets = self.profile.clicksets
 
-    self.editSet = self.clicksets[L.CLICKSET_DEFAULT]
+	self.editSet = self.clicksets[L.CLICKSET_DEFAULT]
 
 	ClickCastFrames = ClickCastFrames or {}
 	self.ccframes = ClickCastFrames
 
-    local newindex = function(t,k,v)
+	local newindex = function(t,k,v)
 		if v == nil then
 			Clique:UnregisterFrame(k)
 			rawset(self.ccframes, k, nil)
@@ -84,12 +84,12 @@ function Clique:Enable()
 			Clique:RegisterFrame(k)
 			rawset(self.ccframes, k, v)
 		end
-    end
-    
+	end
+	
 	ClickCastFrames = setmetatable({}, {__newindex=newindex})
 
-    Clique:OptionsOnLoad()
-    Clique:EnableFrames()
+	Clique:OptionsOnLoad()
+	Clique:EnableFrames()
 
 	-- Register for dongle events
 	self:RegisterMessage("DONGLE_PROFILE_CHANGED")
@@ -100,30 +100,30 @@ function Clique:Enable()
 	self:RegisterEvent("PLAYER_REGEN_DISABLED")
 
 	self:RegisterEvent("LEARNED_SPELL_IN_TAB")
-    self:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
-    self:RegisterEvent("ADDON_LOADED")
+	self:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
+	self:RegisterEvent("ADDON_LOADED")
 
-    -- Change to correct profile based on talent spec
-    if self.db.char.switchSpec then
-        self.silentProfile = true
-        self.talentGroup = GetActiveTalentGroup()
-        if self.talentGroup == 1 and self.db.char.primaryProfile then
-            self.db:SetProfile(self.db.char.primaryProfile)
-        elseif self.talentGroup == 2 and self.db.char.secondaryProfile then
-            self.db:SetProfile(self.db.char.secondaryProfile)
-        end
-        self.silentProfile = false
-    end
+	-- Change to correct profile based on talent spec
+	if self.db.char.switchSpec then
+		self.silentProfile = true
+		self.talentGroup = GetActiveTalentGroup()
+		if self.talentGroup == 1 and self.db.char.primaryProfile then
+			self.db:SetProfile(self.db.char.primaryProfile)
+		elseif self.talentGroup == 2 and self.db.char.secondaryProfile then
+			self.db:SetProfile(self.db.char.secondaryProfile)
+		end
+		self.silentProfile = false
+	end
 
 	self:UpdateClicks()
 
-    -- Register all frames that snuck in before we did =)
-    for frame in pairs(self.ccframes) do
+	-- Register all frames that snuck in before we did =)
+	for frame in pairs(self.ccframes) do
 		self:RegisterFrame(frame)
-    end
+	end
 
-    -- Securehook CreateFrame to catch any new raid frames
-    local raidFunc = function(type, name, parent, template)
+	-- Securehook CreateFrame to catch any new raid frames
+	local raidFunc = function(type, name, parent, template)
 		if template == "RaidPulloutButtonTemplate" then
 			ClickCastFrames[getglobal(name.."ClearButton")] = true
 		elseif template == "CompactUnitFrameTemplate" then
@@ -145,7 +145,7 @@ function Clique:Enable()
 		end)
 	end
 
-    hooksecurefunc("CreateFrame", raidFunc)
+	hooksecurefunc("CreateFrame", raidFunc)
 
 	-- Create our slash command
 	self.cmd = self:InitializeSlashCommand("Clique commands", "CLIQUE", "clique")
@@ -157,17 +157,17 @@ function Clique:Enable()
 	-- Place the Clique tab
 	self:LEARNED_SPELL_IN_TAB()
 
-    -- Register the arena frames, if they're already loaded
-    if IsAddOnLoaded("Blizzard_ArenaUI") then
-        self:EnableArenaFrames()
-    elseif IsAddOnLoaded("CompactRaidFrame") then
-    	local keepGroupsTogether = CompactRaidFrameManager_GetSetting("KeepGroupsTogether")
-    	CompactRaidFrames(keepGroupsTogether, (keepGroupsTogether and IsInRaid()), true)
-    end
+	-- Register the arena frames, if they're already loaded
+	if IsAddOnLoaded("Blizzard_ArenaUI") then
+		self:EnableArenaFrames()
+	elseif IsAddOnLoaded("CompactRaidFrame") then
+		local keepGroupsTogether = CompactRaidFrameManager_GetSetting("KeepGroupsTogether")
+		CompactRaidFrames(keepGroupsTogether, (keepGroupsTogether and IsInRaid()), true)
+	end
 end
 
 function Clique:EnableFrames()
-    local tbl = {
+	local tbl = {
 		PlayerFrame,
 		PetFrame,
 		PartyMemberFrame1,
@@ -181,29 +181,29 @@ function Clique:EnableFrames()
 		TargetFrame,
 		TargetFrameToT,
 		FocusFrame,
-        FocusFrameToT,
-        Boss1TargetFrame,
-        Boss2TargetFrame,
-        Boss3TargetFrame,
-        Boss4TargetFrame,
-    }
-    
-    for i,frame in pairs(tbl) do
+		FocusFrameToT,
+		Boss1TargetFrame,
+		Boss2TargetFrame,
+		Boss3TargetFrame,
+		Boss4TargetFrame,
+	}
+	
+	for i,frame in pairs(tbl) do
 		rawset(self.ccframes, frame, true)
-    end
+	end
 end	   
 
 function Clique:SpellBookButtonPressed(frame, button)
-    local id = SpellBook_GetSpellID(this:GetParent():GetID());
-    local texture = GetSpellTexture(id, SpellBookFrame.bookType)
-    local name, rank = GetSpellName(id, SpellBookFrame.bookType)
+	local id = SpellBook_GetSpellID(this:GetParent():GetID());
+	local texture = GetSpellTexture(id, SpellBookFrame.bookType)
+	local name, rank = GetSpellName(id, SpellBookFrame.bookType)
 
-    if rank == L.RACIAL_PASSIVE or rank == L.PASSIVE then
+	if rank == L.RACIAL_PASSIVE or rank == L.PASSIVE then
 		StaticPopup_Show("CLIQUE_PASSIVE_SKILL")
 		return
-    end
-    
-    local type = "spell"
+	end
+	
+	local type = "spell"
 
 	if self.editSet == self.clicksets[L.CLICKSET_HARMFUL] then
 		button = string.format("%s%d", "harmbutton", self:GetButtonNumber(button))
@@ -218,25 +218,25 @@ function Clique:SpellBookButtonPressed(frame, button)
 		rank = nil
 	end
 
-    -- Build the structure
-    local t = {
+	-- Build the structure
+	local t = {
 		["button"] = button,
 		["modifier"] = self:GetModifierText(),
 		["texture"] = GetSpellTexture(id, SpellBookFrame.bookType),
 		["type"] = type,
 		["arg1"] = name,
 		["arg2"] = rank,
-    }
-    
-    local key = t.modifier .. t.button
-    
-    if self:CheckBinding(key) then
+	}
+	
+	local key = t.modifier .. t.button
+	
+	if self:CheckBinding(key) then
 		StaticPopup_Show("CLIQUE_BINDING_PROBLEM")
 	return
-    end
-    
-    self.editSet[key] = t
-    self:ListScrollUpdate()
+	end
+	
+	self.editSet[key] = t
+	self:ListScrollUpdate()
 	self:UpdateClicks()
 	-- We can only make changes when out of combat
 	self:PLAYER_REGEN_ENABLED()
@@ -263,40 +263,40 @@ function Clique:UpdateClicks()
 	local harm = self.clicksets[L.CLICKSET_HARMFUL]
 	local help = self.clicksets[L.CLICKSET_HELPFUL]
 
-    -- Since harm/help buttons take priority over any others, we can't
-    --
-    -- just apply the OOC set last.  Instead we use the self.ooc pseudo
-    -- set (which we build here) which contains only those help/harm
-    -- buttons that don't conflict with those defined in OOC.
+	-- Since harm/help buttons take priority over any others, we can't
+	--
+	-- just apply the OOC set last.  Instead we use the self.ooc pseudo
+	-- set (which we build here) which contains only those help/harm
+	-- buttons that don't conflict with those defined in OOC.
 
-    self.ooc = table.wipe(self.ooc or {})
+	self.ooc = table.wipe(self.ooc or {})
 
-    -- Create a hash map of the "taken" combinations
-    local takenBinds = {}
+	-- Create a hash map of the "taken" combinations
+	local takenBinds = {}
 
-    for name, entry in pairs(ooc) do
-        local key = string.format("%s:%s", entry.modifier, entry.button)
-        takenBinds[key] = true
-        table.insert(self.ooc, entry)
-    end
+	for name, entry in pairs(ooc) do
+		local key = string.format("%s:%s", entry.modifier, entry.button)
+		takenBinds[key] = true
+		table.insert(self.ooc, entry)
+	end
 
-    for name, entry in pairs(harm) do
-        local button = string.gsub(entry.button, "harmbutton", "")
-        local key = string.format("%s:%s", entry.modifier, button)
-        if not takenBinds[key] then
-            table.insert(self.ooc, entry)
-        end
-    end
+	for name, entry in pairs(harm) do
+		local button = string.gsub(entry.button, "harmbutton", "")
+		local key = string.format("%s:%s", entry.modifier, button)
+		if not takenBinds[key] then
+			table.insert(self.ooc, entry)
+		end
+	end
 
-    for name, entry in pairs(help) do
-        local button = string.gsub(entry.button, "helpbutton", "")
-        local key = string.format("%s:%s", entry.modifier, button)
-        if not takenBinds[key] then
-            table.insert(self.ooc, entry)
-        end
-    end
+	for name, entry in pairs(help) do
+		local button = string.gsub(entry.button, "helpbutton", "")
+		local key = string.format("%s:%s", entry.modifier, button)
+		if not takenBinds[key] then
+			table.insert(self.ooc, entry)
+		end
+	end
 	
-    self:UpdateTooltip()
+	self:UpdateTooltip()
 end
 
 function Clique:RegisterFrame(frame)
@@ -314,8 +314,8 @@ function Clique:RegisterFrame(frame)
 		end
 	end
 
-    -- Register AnyUp or AnyDown on this frame, depending on configuration
-    self:SetClickType(frame)
+	-- Register AnyUp or AnyDown on this frame, depending on configuration
+	self:SetClickType(frame)
 
 	if frame:CanChangeAttribute() or frame:CanChangeProtectedState() then
 		if InCombatLockdown() then
@@ -368,9 +368,9 @@ end
 
 function Clique:DONGLE_PROFILE_CHANGED(event, db, parent, svname, profileKey)
 	if db == self.db then
-        if not self.silentProfile then
-            self:PrintF(L.PROFILE_CHANGED, profileKey)
-        end
+		if not self.silentProfile then
+			self:PrintF(L.PROFILE_CHANGED, profileKey)
+		end
 
 		for name,set in pairs(self.clicksets) do
 			self:RemoveClickSet(set)
@@ -753,48 +753,48 @@ function Clique:ShowBindings()
 end
 
 function Clique:ACTIVE_TALENT_GROUP_CHANGED(event, newGroup, prevGroup)
-    if self.db.char.switchSpec then
-        self:Print("Detected a talent spec change, changing profile")
-        if newGroup == 1 and self.db.char.primaryProfile then
-            self.db:SetProfile(self.db.char.primaryProfile)
-        elseif newGroup == 2 and self.db.char.secondaryProfile then
-            self.db:SetProfile(self.db.char.secondaryProfile)
-        end
-        if CliqueFrame then
-            CliqueFrame.title:SetText("Clique v. " .. Clique.version .. " - " .. tostring(Clique.db.keys.profile));
-        end
-    end
+	if self.db.char.switchSpec then
+		self:Print("Detected a talent spec change, changing profile")
+		if newGroup == 1 and self.db.char.primaryProfile then
+			self.db:SetProfile(self.db.char.primaryProfile)
+		elseif newGroup == 2 and self.db.char.secondaryProfile then
+			self.db:SetProfile(self.db.char.secondaryProfile)
+		end
+		if CliqueFrame then
+			CliqueFrame.title:SetText("Clique v. " .. Clique.version .. " - " .. tostring(Clique.db.keys.profile));
+		end
+	end
 end
 
 function Clique:SetClickType(frame)
-    local clickType = Clique.db.char.downClick and "AnyDown" or "AnyUp"
-    if frame then
-        frame:RegisterForClicks(clickType)
-    else
-        for frame, enabled in pairs(self.ccframes) do
-            if enabled then
-                frame:RegisterForClicks(clickType)
-            end
-        end
-    end
+	local clickType = Clique.db.char.downClick and "AnyDown" or "AnyUp"
+	if frame then
+		frame:RegisterForClicks(clickType)
+	else
+		for frame, enabled in pairs(self.ccframes) do
+			if enabled then
+				frame:RegisterForClicks(clickType)
+			end
+		end
+	end
 end
 
 function Clique:EnableArenaFrames()
-    local arenaFrames = {
-        ArenaEnemyFrame1,
-        ArenaEnemyFrame2,
-        ArenaEnemyFrame3,
-        ArenaEnemyFrame4,
-        ArenaEnemyFrame5,
-    }
+	local arenaFrames = {
+		ArenaEnemyFrame1,
+		ArenaEnemyFrame2,
+		ArenaEnemyFrame3,
+		ArenaEnemyFrame4,
+		ArenaEnemyFrame5,
+	}
 
-    for idx,frame in ipairs(arenaFrames) do
-        rawset(self.ccframes, frame, true)
-    end
+	for idx,frame in ipairs(arenaFrames) do
+		rawset(self.ccframes, frame, true)
+	end
 end
 
 function Clique:ADDON_LOADED(event, addon)
-    if addon == "Blizzard_ArenaUI" then
-        self:EnableArenaFrames()
-    end
+	if addon == "Blizzard_ArenaUI" then
+		self:EnableArenaFrames()
+	end
 end
