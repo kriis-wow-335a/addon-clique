@@ -10,6 +10,40 @@ Clique.version = GetAddOnMetadata("Clique", "Version")
 
 local L = Clique.Locals
 
+local function CompactRaidFrames(groups, raid, init)
+	local count = 1
+
+	for g=1, (((groups and raid) or init) and 8 or 1) do
+    	for i=1,5 do
+    		if ( init ) then
+	    		local frame = getglobal(string.format("CompactRaidFrame%d", count))
+
+	    		if ( frame ) then
+	    			ClickCastFrames[frame] = true
+	    		end
+	    	end
+
+    		if ( groups ) then
+    			if ( raid ) then
+	    			local frameRaidGroup = getglobal(string.format("CompactRaidGroup%dMember%d", g, i))
+
+	    			if ( frameRaidGroup ) then
+		    			ClickCastFrames[frameRaidGroup] = true
+		    		end
+		    	elseif ( count < 6 ) then
+	    			local frameParty = getglobal(string.format("CompactPartyFrameMember%d", i))
+
+	    			if ( frameParty ) then
+	    				ClickCastFrames[frameParty] = true
+	    			end
+	    		end
+	    	end
+
+    		count = count + 1
+    	end
+    end
+end
+
 function Clique:Enable()
 	-- Grab the localisation header
 	L = Clique.Locals
@@ -94,6 +128,8 @@ function Clique:Enable()
 			ClickCastFrames[getglobal(name.."ClearButton")] = true
 		elseif template == "CompactUnitFrameTemplate" then
 			ClickCastFrames[getglobal(name)] = true
+		elseif ( template == "CompactPartyFrameTemplate" or template == "CompactRaidGroupTemplate" ) then
+			CompactRaidFrames(true, template == "CompactRaidGroupTemplate")
 		end
 	end
 
@@ -125,14 +161,8 @@ function Clique:Enable()
     if IsAddOnLoaded("Blizzard_ArenaUI") then
         self:EnableArenaFrames()
     elseif IsAddOnLoaded("CompactRaidFrame") then
-    	for i=1,40 do
-    		local Frame = getglobal("CompactRaidFrame"..i)
-    		if ( Frame ) then
-    			ClickCastFrames[Frame] = true
-    		else
-    			break
-    		end
-    	end
+    	local keepGroupsTogether = CompactRaidFrameManager_GetSetting("KeepGroupsTogether")
+    	CompactRaidFrames(keepGroupsTogether, (keepGroupsTogether and IsInRaid()), true)
     end
 end
 

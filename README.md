@@ -1,5 +1,5 @@
 # Clique (3.3.5a - Private Server)
-**`WotLK Classic raid frames, backported for WotLK 3.3.5a private servers.`**
+**`Simply powerful click-casting interface, with support for CompactRaidFrame.`**
 
 ---
 
@@ -11,7 +11,7 @@
 
 ---
 ### Features:
-- **CompactRaidFrame:** _Full support for [CompactRaidFrame](https://gitlab.com/Tsoukie/compactraidframe-3.3.5)_
+- **CompactRaidFrame:** _Added support for [CompactRaidFrame](https://gitlab.com/Tsoukie/compactraidframe-3.3.5)_
 
 <!-- blank line -->
 <br>
