@@ -10,36 +10,36 @@ Clique.version = GetAddOnMetadata("Clique", "Version")
 
 local L = Clique.Locals
 
-local function CompactRaidFrames(groups, raid, init)
-	local count = 1
+local function CompactRaidFrames(keepGroupsTogether, inRaid, initialLoad)
+	local total = 1
 
-	for g=1, (((groups and raid) or init) and 8 or 1) do
-		for i=1,5 do
-			if ( init ) then
-				local frame = getglobal(string.format("CompactRaidFrame%d", count))
+	for groupID=1, ((initialLoad or (keepGroupsTogether and inRaid)) and 8 or 1) do
+		for unitID=1,5 do
+			if ( initialLoad ) then
+				local frame = getglobal(string.format("CompactRaidFrame%d", total))
 
 				if ( frame ) then
 					ClickCastFrames[frame] = true
 				end
 			end
 
-			if ( groups ) then
-				if ( raid ) then
-					local frameRaidGroup = getglobal(string.format("CompactRaidGroup%dMember%d", g, i))
+			if ( keepGroupsTogether ) then
+				if ( inRaid ) then
+					local frameRaidGroup = getglobal(string.format("CompactRaidGroup%dMember%d", groupID, unitID))
 
 					if ( frameRaidGroup ) then
 						ClickCastFrames[frameRaidGroup] = true
 					end
-				elseif ( count < 6 ) then
-					local frameParty = getglobal(string.format("CompactPartyFrameMember%d", i))
+				elseif ( total < 6 ) then
+					local framePartyGroup = getglobal(string.format("CompactPartyFrameMember%d", unitID))
 
-					if ( frameParty ) then
-						ClickCastFrames[frameParty] = true
+					if ( framePartyGroup ) then
+						ClickCastFrames[framePartyGroup] = true
 					end
 				end
 			end
 
-			count = count + 1
+			total = total + 1
 		end
 	end
 end
@@ -164,8 +164,7 @@ function Clique:Enable()
 	
 	-- Register the compact raid frames, if they're already loaded
 	if IsAddOnLoaded("CompactRaidFrame") then
-		local keepGroupsTogether = CompactRaidFrameManager_GetSetting("KeepGroupsTogether")
-		CompactRaidFrames(keepGroupsTogether, (keepGroupsTogether and IsInRaid()), true)
+		CompactRaidFrames(CompactRaidFrameManager_GetSetting("KeepGroupsTogether"), IsInRaid(), true)
 	end
 end
 
