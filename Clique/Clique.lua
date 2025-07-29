@@ -160,7 +160,10 @@ function Clique:Enable()
 	-- Register the arena frames, if they're already loaded
 	if IsAddOnLoaded("Blizzard_ArenaUI") then
 		self:EnableArenaFrames()
-	elseif IsAddOnLoaded("CompactRaidFrame") then
+	end
+	
+	-- Register the compact raid frames, if they're already loaded
+	if IsAddOnLoaded("CompactRaidFrame") then
 		local keepGroupsTogether = CompactRaidFrameManager_GetSetting("KeepGroupsTogether")
 		CompactRaidFrames(keepGroupsTogether, (keepGroupsTogether and IsInRaid()), true)
 	end
