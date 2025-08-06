@@ -1,6 +1,6 @@
-## Interface: 30300 
+## Interface: 30300
 ## Title: Clique
-## Author: Tsoukie
+## Author: Cladhaire, Tsoukie
 ## Version: 1.1
 ## Notes: Simply powerful click-casting interface
 ## SavedVariables: CliqueDB

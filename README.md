@@ -1,53 +1,63 @@
-# Clique (3.3.5a - Private Server)
-**`Simply powerful click-casting interface, with support for CompactRaidFrame.`**
+# Clique
 
----
+[**Clique**](#) is a simple addon that enables powerful click-casting and hover-casting on your unit frames and in the 3D game world. You can bind virtually any mouse or keyboard combination to a spell or macro. In it's normal configuration this enables you to use the bindings over your unit frames in order to cast spells directly on that unit. This allows you to more quickly select both the spell to cast, and the target of the spell without requiring an extra click.
 
-### ⚠ Note: This version is not related or affiliated with the official retail/classic addon!
-### 📥 [Installation](#-installation-1)
-### 📋 [Report Issue](https://gitlab.com/Tsoukie/clique-3.3.5/-/issues)
-### 💬 [FAQ](#-faq-1)
-### ❤️ [Support & Credit](#%EF%B8%8F-support-credit-1)
+#### ⋮ KEY FEATURES
 
----
-### Features:
-- **CompactRaidFrame:** _Added support for [CompactRaidFrame](https://gitlab.com/Tsoukie/compactraidframe-3.3.5)_
+- Enables mouseover casting, without the need of macros.
+- Allows you to bind mouse buttons, enabling click-casting.
+- Support added for [Compact Raid Frame](https://gitlab.com/Tsoukie/compactraidframe-3.3.5).
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
+#### ⋮ COMMANDS
 
-# 📥 Installation
+<kbd>/clique</kbd> 
 
-1. Download Latest Release `[.zip, .gz, ...]`:
-	- <a href="https://gitlab.com/Tsoukie/clique-3.3.5/-/releases/permalink/latest" target="_blank">`📥 Clique-3.3.5`</a>
-2. Extract **both** the downloaded compressed files _(eg. Right-Click -> Extract-All)_.
-3. Navigate within each extracted folder(s) looking for the following: `Clique`.
-4. Move folder(s) named `Clique` to your `Interface\AddOns\` folder.
-5. Re-launch game.
+> [!note] ↳ Still looking for more information?
+> You may find additional details on the [**Wiki**](https://gitlab.com/Tsoukie/clique-3.3.5/-/wikis/home).
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
+<br />
 
+# Download & Install
 
-# 💬 FAQ
+Latest Release and Changes `[.zip, .tar.gz, ...]`:
 
-> I found a bug!
+#### &nbsp;&nbsp;&nbsp;&nbsp;⇣ <a href="https://gitlab.com/Tsoukie/clique-3.3.5/-/releases" target="_blank">Clique</a>
 
-Please 📋 [report the issue](https://gitlab.com/Tsoukie/clique-3.3.5/-/issues) with as much detail as possible.
+Required Client Version: 3.3.5a (Vanilla, TBC, WotLK) | <a href="https://gitlab.com/Tsoukie/clique-3.3.5/-/releases" target="_blank">⌕ All Releases</a>
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
+<details>
+<summary>Installation Instructions</summary>
 
+1. Extract the downloaded compressed files _(eg. Right-Click -> Extract-All)_.
+2. Navigate within each extracted folder(s) looking for the following: `Clique`.
+3. Move folder(s) named `Clique` to your client `Interface\AddOns\` folder.
+4. Re-launch client.
 
-# ❤️ Support & Credit
- 
-If you wish to show some support you can do so [here](https://streamlabs.com/tsoukielol/tip). Tips are completely voluntary and aren't required to download my projects, however, they are _very_ much appreciated. They allow me to devote more time to creating things I truly enjoy. 💜
+**Directory Structure:**
+<pre>
+Client Directory
+└── Interface
+    └── AddOns
+        └── Clique
+            └── Clique.toc
+            └── ...
+</pre>
+</details>
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
-  
-_This_ version is modified and maintained by [Tsoukie](https://gitlab.com/Tsoukie/) and is **not** related or affiliated with any other version.
+<br />
+
+# Reporting Issues
+
+If you experience any problems, please report the issue [here](https://gitlab.com/Tsoukie/clique-3.3.5/-/issues). Doing so is the best way for us track and prioritize concerns effectively, giving us time to evaluate and investigate issues. Your contributions are valuable in improving the project for everyone!
+
+<br />
+
+# Acknowledgments
+
+This project is maintained by [**Tsoukie**](https://gitlab.com/Tsoukie/) and is **not** related or affiliated with any other version.
+
+My projects started as personal endeavors, driven by my own interests and passions. While tips are not necessary, they are genuinely appreciated and help in sustaining ongoing development and improvements. If you're feeling generous enough to buy me a coffee, you can do so [**here**](https://streamlabs.com/tsoukielol/tip). 💜
+
+#### ⋮ CONTRIBUTORS
+
+This project is based on [**Clique**](https://www.wowinterface.com/downloads/info5108-Clique.html) by [**Cladhaire**](https://www.wowinterface.com/downloads/author-15704.html).
