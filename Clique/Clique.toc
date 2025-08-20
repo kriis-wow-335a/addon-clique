@@ -1,22 +1,36 @@
 ## Interface: 30300
 ## Title: Clique
 ## Author: Cladhaire, Tsoukie
-## Version: 1.2
+## Version: 1.3
 ## Notes: Simply powerful click-casting interface
-## SavedVariables: CliqueDB
-## OptionalDeps: Dongle
+## SavedVariables: CliqueDB, CliqueDB3
+## RequiredDeps: !!!ClassicAPI
 
-Dongle.lua
+AddonCore.lua
+i18n\Localization.enUS.lua
+i18n\Localization.ruRU.lua
+i18n\Localization.zhCN.lua
+i18n\Localization.zhTW.lua
+
+libs\LibStub\LibStub.lua
+libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
+libs\AceDB-3.0\AceDB-3.0.xml
+libs\LibDeflate\LibDeflate.lua
+libs\LibSerialize\LibSerialize.lua
+
+DatabaseDefaults.lua
+ClickCastTemplate.xml
+
 Clique.xml
 Clique.lua
-Localization.enUS.lua
-Localization.esES.lua
-Localization.esMX.lua
-Localization.frFR.lua
-Localization.deDE.lua
-Localization.koKR.lua
-Localization.ruRU.lua
-Localization.zhCN.lua
-Localization.zhTW.lua
-CliqueOptions.lua
-CliqueUtils.lua
+
+Utils.lua
+ImportExport.lua
+
+config\BindConfig.lua
+config\OptionsPanel.lua
+config\BlizzardFramesConfig.lua
+config\DenylistConfig.lua
+
+modules\Blizzard_utils.lua
+modules\Blizzard_wrath.lua
