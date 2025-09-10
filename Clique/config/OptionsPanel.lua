@@ -23,7 +23,7 @@ about.name = addonName
 about:Hide()
 
 function about.OnShow(frame)
-    local fields = {"Version", "Based on", "Author", "Backported"}
+    local fields = {"Version", "Author", "Backported"}
     local notes = GetAddOnMetadata(addonName, "Notes")
 
     local title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -43,10 +43,8 @@ function about.OnShow(frame)
     local anchor
     for _,field in pairs(fields) do
             local val
-            if ( field == "Based on" ) then
-            	val = "v3.4.14"
-            elseif ( field == "Backported" ) then
-            	val = "Tsoukie"
+            if ( field == "Backported" ) then
+            	val = "Tsoukie (Based on v3.4.14)"
             else
             	val = GetAddOnMetadata(addonName, field)
             end

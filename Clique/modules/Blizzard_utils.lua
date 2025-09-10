@@ -45,6 +45,6 @@ function addon:RegisterBlizzardFrame(frame)
     -- A frame must be a button, and must be protected, and must not be a nameplate, anchor restricted
     local valid = buttonish and protected and (not anchorRestricted)
     if valid then
-        ClickCastFrames[frame] = true
+        addon:RegisterFrame(frame)
     end
 end

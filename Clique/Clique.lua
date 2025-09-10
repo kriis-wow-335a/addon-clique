@@ -172,43 +172,9 @@ function addon:Initialize()
     self.globutton.setup, self.globutton.remove = self:GetClickAttributes(true)
     self.globutton.setbinds, self.globutton.clearbinds = self:GetBindingAttributes(true)
 
-    -- Compatability with old Clique 1.x registrations
-    local oldClickCastFrames = ClickCastFrames
-
-    ClickCastFrames = setmetatable({}, {__newindex = function(t, k, v)
-        if v == nil or v == false then
-            self:UnregisterFrame(k)
-        else
-            self:RegisterFrame(k, v)
-        end
-    end})
-
-    -- Iterate over the frames that were set before we arrived
-    if oldClickCastFrames then
-        for frame, options in pairs(oldClickCastFrames) do
-            self:RegisterFrame(frame, options)
-        end
-    end
-
     self:IntegrateBlizzardFrames()
 
-    -- Register for combat events to ensure we can swap between the two states
-    self:RegisterEvent("PLAYER_REGEN_DISABLED", "EnteringCombat")
-    self:RegisterEvent("PLAYER_REGEN_ENABLED", "LeavingCombat")
-
-    -- Register for Clique-based messages for settings updates, etc.
-    self:RegisterMessage("BINDINGS_CHANGED")
-    self:RegisterMessage("BLACKLIST_CHANGED")
-
-    -- Handle combat watching so we can change ooc based on party combat status
-    addon:UpdateCombatWatch()
-
-    -- Support mutliple talent specs on release
-    self:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED", "TalentGroupChanged")
-    addon:TalentGroupChanged()
-
-    self:FireMessage("BLACKLIST_CHANGED")
-    self:FireMessage("BINDINGS_CHANGED")
+    self:RegisterEvent("PLAYER_ENTERING_WORLD", "PlayerEnteringWorld")
 end
 
 -- These tables are a queue for frame registration/unregistration
@@ -223,6 +189,10 @@ addon.regclickqueue = {}
 function addon:RegisterFrame(button)
     if InCombatLockdown() then
         table.insert(self.regqueue, button)
+        return
+    end
+
+    if self.ccframes[button] ~= nil then
         return
     end
 
@@ -245,19 +215,21 @@ function addon:UnregisterFrame(button)
         return
     end
 
-    -- Clear any click/bind attributes
-    self.header:SetFrameRef("cliquesetup_button", button)
-    self.header:Execute([[
-        local button = self:GetFrameRef("cliquesetup_button")
-        self:RunFor(button, self:GetAttribute("setup_onleave"))
-        self:RunAttribute("remove_clicks")
-    ]])
+    if self.ccframes[button] ~= nil then
+        -- Clear any click/bind attributes
+        self.header:SetFrameRef("cliquesetup_button", button)
+        self.header:Execute([[
+            local button = self:GetFrameRef("cliquesetup_button")
+            self:RunFor(button, self:GetAttribute("setup_onleave"))
+            self:RunAttribute("remove_clicks")
+        ]])
 
-    self.ccframes[button] = nil
+        self.ccframes[button] = nil
 
-    -- Unwrap the OnEnter/OnLeave scripts, if they were set
-    addon.header:UnwrapScript(button, "OnEnter")
-    addon.header:UnwrapScript(button, "OnLeave")
+        -- Unwrap the OnEnter/OnLeave scripts, if they were set
+        addon.header:UnwrapScript(button, "OnEnter")
+        addon.header:UnwrapScript(button, "OnLeave")
+    end
 end
 
 function addon:Enable()
@@ -346,10 +318,9 @@ local function shouldApply(global, entry)
     end
 end
 
-local function correctSpec(entry, currentSpec)
-    if entry.sets.pritalent and currentSpec ~= 1 then
-        return false
-    elseif entry.sets.sectalent and currentSpec ~= 2 then
+local function EntryIsCorrectSpec(entry)
+    local currentSpec = addon.talentGroup
+    if (entry.sets.pritalent and currentSpec ~= 1) or (entry.sets.sectalent and currentSpec ~= 2) then
         return false
     end
     return true
@@ -404,7 +375,7 @@ function addon:GetClickAttributes(global)
         -- non-global bindings are only applied on non-global frames. handle
         -- this logic here.
 
-        if shouldApply(global, entry) and correctSpec(entry, GetActiveTalentGroup()) and entry.key then
+        if entry.key and shouldApply(global, entry) and EntryIsCorrectSpec(entry) then
             -- Check to see if this is a 'friend' or an 'enemy' binding, and
             -- check if it would mask an 'ooc' binding with the same key. If
             -- so, we need to add code that prevents this from happening, by
@@ -567,7 +538,7 @@ function addon:GetBindingAttributes(global)
         set = {
             "local button = self",
             "local name = button:GetName()",
-            "if danglingButton then control:RunFor(danglingButton, control:GetAttribute('setup_onleave')) end",
+            "if danglingButton and control.GetAttribute then control:RunFor(danglingButton, control:GetAttribute('setup_onleave')) end",
             "if blacklist[name] then return end",
             "danglingButton = button",
         }
@@ -587,36 +558,34 @@ function addon:GetBindingAttributes(global)
     local unique = {}
 
     for idx, entry in ipairs(self.bindings) do
-        if entry.key then
-            if shouldApply(global, entry) then
-                if global then
-                    -- Allow for the re-binding of clicks and keys, except for
-                    -- unmodified left/right-click
-                    if entry.key ~= "BUTTON1" and entry.key ~= "BUTTON2" then
-                        local prefix, suffix = addon:GetBindingPrefixSuffix(entry, global)
-                        local key = self:ConvertSpecialKeys(entry)
+        if entry.key and shouldApply(global, entry) and EntryIsCorrectSpec(entry) then
+            if global then
+                -- Allow for the re-binding of clicks and keys, except for
+                -- unmodified left/right-click
+                if entry.key ~= "BUTTON1" and entry.key ~= "BUTTON2" then
+                    local prefix, suffix = addon:GetBindingPrefixSuffix(entry, global)
+                    local key = self:ConvertSpecialKeys(entry)
 
-                        local attr = B_SET:format(key, suffix)
-                        if not unique[attr] then
-                            set[#set + 1] = attr
-                            clr[#clr + 1] = B_CLR:format(key)
-                            unique[attr] = true
-                        end
+                    local attr = B_SET:format(key, suffix)
+                    if not unique[attr] then
+                        set[#set + 1] = attr
+                        clr[#clr + 1] = B_CLR:format(key)
+                        unique[attr] = true
                     end
-                else
-                    local buttonNum = entry.key:match("BUTTON(%d+)$")
-                    if not buttonNum then
-                        -- Only apply key-based binding clicks, let the raw
-                        -- attributes handle the others
-                        local prefix, suffix = addon:GetBindingPrefixSuffix(entry, global)
-                        local key = self:ConvertSpecialKeys(entry)
+                end
+            else
+                local buttonNum = entry.key:match("BUTTON(%d+)$")
+                if not buttonNum then
+                    -- Only apply key-based binding clicks, let the raw
+                    -- attributes handle the others
+                    local prefix, suffix = addon:GetBindingPrefixSuffix(entry, global)
+                    local key = self:ConvertSpecialKeys(entry)
 
-                        local attr = B_SET:format(key, suffix)
-                        if not unique[attr] then
-                            set[#set + 1] = attr
-                            clr[#clr + 1] = B_CLR:format(key)
-                            unique[attr] = true
-                        end
+                    local attr = B_SET:format(key, suffix)
+                    if not unique[attr] then
+                        set[#set + 1] = attr
+                        clr[#clr + 1] = B_CLR:format(key)
+                        unique[attr] = true
                     end
                 end
             end
@@ -764,11 +733,12 @@ function addon:ApplyAttributes()
 end
 
 function addon:TalentGroupChanged()
-    local currentProfile = self.db:GetCurrentProfile()
-    local newProfile
+    self.talentGroup = GetActiveTalentGroup()
 
     if self.settings.specswap then
-        self.talentGroup = GetActiveTalentGroup()
+        local currentProfile = self.db:GetCurrentProfile()
+        local newProfile
+
         -- Determine which profile to set, based on talent group
         if self.talentGroup == 1 and self.settings.pri_profileKey then
             newProfile = self.settings.pri_profileKey
@@ -784,11 +754,53 @@ function addon:TalentGroupChanged()
     self:FireMessage("BINDINGS_CHANGED")
 end
 
+function addon:PlayerEnteringWorld()
+    -- Compatability with old Clique 1.x registrations
+    -- Iterate over the frames that were set before we arrived
+    if ClickCastFrames then
+        for frame, options in pairs(ClickCastFrames) do
+           self:RegisterFrame(frame, options)
+        end
+    end
+
+    ClickCastFrames = setmetatable({}, {__newindex = function(t, k, v)
+        if v == nil or v == false then
+            self:UnregisterFrame(k)
+        else
+            self:RegisterFrame(k, v)
+        end
+    end})
+
+    -- Register for combat events to ensure we can swap between the two states
+    self:RegisterEvent("PLAYER_REGEN_DISABLED", "EnteringCombat")
+    self:RegisterEvent("PLAYER_REGEN_ENABLED", "LeavingCombat")
+
+    -- Register for Clique-based messages for settings updates, etc.
+    self:RegisterMessage("BINDINGS_CHANGED")
+    self:RegisterMessage("BLACKLIST_CHANGED")
+
+    -- Handle combat watching so we can change ooc based on party combat status
+    addon:UpdateCombatWatch()
+
+    -- Support mutliple talent specs on release
+    self:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED", "TalentGroupChanged")
+    addon:TalentGroupChanged()
+
+    self:FireMessage("BLACKLIST_CHANGED")
+    self:FireMessage("BINDINGS_CHANGED")
+
+    self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+end
+
 function addon:UpdateCombatWatch()
     if self.settings.fastooc then
-        self:RegisterEvent("UNIT_FLAGS", "CheckPartyCombat")
+        if not self.registeredUnitFlags then
+            self:RegisterEvent("UNIT_FLAGS", "CheckPartyCombat")
+            self.registeredUnitFlags = true
+        end
     else
         self:UnregisterEvent("UNIT_FLAGS")
+        self.registeredUnitFlags = false
     end
 end
 
@@ -990,8 +1002,11 @@ function addon:BLACKLIST_CHANGED()
 
     -- Update the registered clicks, to catch any unblacklisted frames
     self:UpdateRegisteredClicks()
+
     -- Update the options panel
-    self:UpdateOptionsPanel()
+    if self.UpdateOptionsPanel then
+        self:UpdateOptionsPanel()
+    end
 
     -- Update the actual attributes on all frames
     self:ApplyAttributes()
