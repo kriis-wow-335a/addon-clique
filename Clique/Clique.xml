@@ -262,7 +262,7 @@
                     </OnMouseWheel>
                 </Scripts>
             </Button>
-            <Button name="$parentButtonAccept" parentKey="button_accept" inherits="UIPanelButtonTemplate">
+            <Button name="$parentButtonAccept" parentKey="button_accept" inherits="UIPanelButtonTemplate2">
                 <Size x="80" y="22"/>
                 <Anchors>
                     <Anchor point="BOTTOMRIGHT" x="-3" y="3"/>

@@ -150,7 +150,7 @@ local function make_editbox_with_button(editName, buttonName, parent)
         editbox:HighlightText(0, MAX_HIGHLIGHT_LEN)
     end)
 
-    local button = CreateFrame("Button", buttonName, editbox, "UIPanelButtonTemplate")
+    local button = CreateFrame("Button", buttonName, editbox, "UIPanelButtonTemplate2")
     button:Show()
     button:SetHeight(22)
     button:SetWidth(75)
